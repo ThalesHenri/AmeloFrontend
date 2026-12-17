@@ -334,6 +334,53 @@ class _GerenciarSupervisoresScreenState
     }
   }
 
+  Future<void> _resetarSenhaSupervisor(Map<String, dynamic> supervisor) async {
+    final usuario = supervisor['usuarioDetalhe'] ?? supervisor;
+    final nome = supervisor['nome'] ?? usuario['username'] ?? 'Supervisor';
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Resetar senha'),
+        content: Text(
+          'A senha de "$nome" será redefinida para 123456. '
+          'O supervisor deverá alterá-la no próximo acesso.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Resetar senha'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmar != true) return;
+
+    try {
+      await _api.post(
+        '/supervisores/${supervisor['id']}/resetar-senha/',
+        {},
+        decodeResponseBody: false,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Senha de "$nome" redefinida para 123456.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Erro ao resetar senha: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
   Future<void> _excluirSupervisor(Map<String, dynamic> supervisor) async {
     final usuarioData = supervisor['usuarioDetalhe'] ?? supervisor;
     final nome = supervisor['nome'] ?? usuarioData['nome'] ?? 'Supervisor';
@@ -579,6 +626,8 @@ class _GerenciarSupervisoresScreenState
                                 _abrirModalNovoSupervisor(supervisor: sup);
                               } else if (opcao == 'status') {
                                 _alternarStatusSupervisor(sup);
+                              } else if (opcao == 'resetar_senha') {
+                                _resetarSenhaSupervisor(sup);
                               } else if (opcao == 'excluir') {
                                 _excluirSupervisor(sup);
                               }
@@ -606,6 +655,16 @@ class _GerenciarSupervisoresScreenState
                                     ),
                                     const SizedBox(width: 8),
                                     Text(ativo ? 'Desativar' : 'Ativar'),
+                                  ],
+                                ),
+                              ),
+                              const PopupMenuItem(
+                                value: 'resetar_senha',
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.key_rounded, size: 20),
+                                    SizedBox(width: 8),
+                                    Text('Resetar senha para 123456'),
                                   ],
                                 ),
                               ),

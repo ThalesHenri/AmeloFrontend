@@ -12,7 +12,7 @@ class ApiService {
     if (envBaseUrl.trim().isNotEmpty) {
       return envBaseUrl;
     }
-    return 'http://192.168.0.217:8080/api/v1';
+    return 'http://amelo-api.com.br/api/v1';
   }
 
   static String get professionalPortalUrl {

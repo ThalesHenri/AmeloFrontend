@@ -199,6 +199,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  void _abrirTodasUrgentes() {
+    Navigator.pushNamed(
+      context,
+      AppRoutes.demandasCondominio,
+      arguments: {
+        'id': null,
+        'nome': 'Demandas Urgentes',
+        'endereco': 'Todos os condomínios',
+        'filtro': 'urgentes',
+      },
+    );
+  }
+
   void _abrirCondominios() {
     Navigator.of(context).push(
       PageRouteBuilder<void>(
@@ -494,6 +507,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 ),
                               ),
                             ],
+                          ),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: _abrirTodasUrgentes,
+                              icon: const Icon(Icons.priority_high_rounded),
+                              label: const Text(
+                                'Ver todas as demandas urgentes',
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AmeloTheme.statusUrgente,
+                                side: const BorderSide(
+                                  color: AmeloTheme.statusUrgente,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 12),
 
